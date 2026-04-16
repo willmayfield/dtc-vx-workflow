@@ -1,0 +1,40 @@
+user:
+  MACHINE: derecho
+  ACCOUNT: P48503002
+workflow:
+  DATE_FIRST_CYCL: '2025070600'
+  DATE_LAST_CYCL: '2025070700'
+  INCR_CYCL_FREQ: 12
+  FCST_LEN_HRS: 24
+  PREEXISTING_DIR_METHOD: rename
+  taskgroups:
+  - parm/wflow/verify_pre.yaml
+  - parm/wflow/verify_det.yaml
+  - parm/wflow/verify_ens.yaml                                                                                                                         
+  EXPT_SUBDIR: hafs_test
+global:                                                                                                                                                  
+  DO_ENSEMBLE: true                                                                                                                                      
+  NUM_ENS_MEMBERS: 2
+verification_resources:     
+  execution:     
+    get_obs:     
+      ccpa:                         
+        walltime: 00:30:00        
+      mrms:                              
+        walltime: 00:30:00                       
+      ndas:     
+        walltime: 00:30:00        
+verification:
+  VX_APCP_ACCUMS_HRS: [ 6, 24 ]
+  VX_MASK:
+#  - CONUS
+  - EAST
+  - EAST_OF_ROCKIES
+  VX_FCST_MODEL_NAME: 'hafs'
+  VX_FCST_INPUT_BASEDIR: /glade/campaign/ral/jntp/HAFS_benchmarking/H225_ensemble_cloud
+  FCST_SUBDIR_TEMPLATE: '{{ "${ensmem_name: -2}" }}/{init?fmt=%Y%m%d%H?shift=-${time_lag}}'  
+  FCST_FN_TEMPLATE: 00l.{init?fmt=%Y%m%d%H}.hfsa.parent.atm.f{lead?fmt=%HHH}.grb2
+  VX_FCST_OUTPUT_INTVL_HRS: 6
+  CCPA_OBS_DIR: '/glade/campaign/ral/jntp/mayfield/benchmarking/hafs_vx_framework/obs_data/ccpa/proc'
+  MRMS_OBS_DIR: '/glade/campaign/ral/jntp/mayfield/benchmarking/hafs_vx_framework/obs_data/mrms/proc'
+  NDAS_OBS_DIR: '/glade/campaign/ral/jntp/mayfield/benchmarking/hafs_vx_framework/obs_data/ndas/proc'

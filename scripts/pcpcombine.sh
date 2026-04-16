@@ -199,6 +199,22 @@ if [ "${FCST_OR_OBS}" = "FCST" ]; then
       fi
     fi
   fi
+
+## Additions for HAFS to use -subtract
+  if [ "${FIELD_GROUP}" = "APCP" ]; then
+    PCP_COMBINE_METHOD="USER_DEFINED"
+    FCST_INPUT_FN_TEMPLATE_HAFS=$( eval echo ${FCST_SUBDIR_TEMPLATE:+${FCST_SUBDIR_TEMPLATE}/}${FCST_FN_TEMPLATE::-22} )
+
+    if [ "${ACCUM_HH}" = "06" ]; then
+      # for HRRR, all PM 2.5 is a single variable, so just pass through with corrected units
+      PCP_COMBINE_COMMAND="-subtract {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_INPUT_FN_TEMPLATE_HAFS}.f{lead?fmt=%HHH}.grb2 'name=\"APCP\"; level=\"A{lead?fmt=%HH}\";' {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_INPUT_FN_TEMPLATE_HAFS}.f{lead?fmt=%HHH?shift=-21600}.grb2 'name=\"APCP\"; level=\"A{lead?fmt=%HH?shift=-21600}\";'"
+#      PCP_COMBINE_COMMAND="-subtract {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_FN_TEMPLATE::-22}.f{lead?fmt=%HHH}.grb2 'name="APCP"; level="A{lead?fmt=%HH}";' {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_FN_TEMPLATE::-22}.f{lead?fmt=%HHH?shift=-21600}.grb2 'name="APCP"; level="A{lead?fmt=%HH?shift=-21600}";'"
+    elif [ "${ACCUM_HH}" = "24" ]; then
+      # Need to combine two fields (different PM types) and convert units from forecast files to create PM25 equivalent to obs
+      PCP_COMBINE_COMMAND="-subtract {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_INPUT_FN_TEMPLATE_HAFS}.f{lead?fmt=%HHH}.grb2 'name=\"APCP\"; level=\"A{lead?fmt=%HH}\";' {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_INPUT_FN_TEMPLATE_HAFS}.f{lead?fmt=%HHH?shift=-86400}.grb2 'name=\"APCP\"; level=\"A{lead?fmt=%HH?shift=-86400}\";'"
+#      PCP_COMBINE_COMMAND="-subtract {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_FN_TEMPLATE::-22}.f{lead?fmt=%HHH}.grb2 'name="APCP"; level="A{lead?fmt=%HH}";' {FCST_PCP_COMBINE_INPUT_DIR}/${FCST_FN_TEMPLATE::-22}.f{lead?fmt=%HHH?shift=-86400}.grb2 'name="APCP"; level="A{lead?fmt=%HH?shift=-86400}";'"
+    fi
+  fi
 elif [ "${FCST_OR_OBS}" = "OBS" ]; then
 
   OBS_INPUT_DIR="${OBS_DIR}"
